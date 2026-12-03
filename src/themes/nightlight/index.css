@@ -1303,6 +1303,92 @@ a {
 .pub-doi:hover {
   color: var(--ink);
 }
+.pub-inline-link {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.pub-summary--clamp {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.pub-grid {
+  list-style: none;
+  margin: 22px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.pub-card {
+  display: flex;
+  flex-direction: column;
+  padding: 24px 26px;
+  border-radius: 24px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.pub-card-title {
+  margin-top: 12px;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.pub-card-title a {
+  color: inherit;
+  text-decoration: none;
+}
+.pub-card-title a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.pub-card-meta {
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.pub-card-summary {
+  margin-top: 10px;
+  font-size: 14px;
+  color: var(--muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.pub-card-foot {
+  margin-top: auto;
+  padding-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+}
+.nusea-bar {
+  margin-top: 22px;
+  padding: 22px 28px;
+  border-radius: 24px;
+  background:
+    radial-gradient(50% 120% at 100% 50%, color-mix(in oklab, var(--lavender) 18%, transparent), transparent 70%),
+    var(--surface);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+}
+.nusea-title {
+  font-weight: 700;
+  font-size: 17px;
+  color: var(--ink);
+}
+.nusea-sub {
+  margin-top: 2px;
+  font-size: 14px;
+  color: var(--muted);
+}
 
 /* ---------- skill pit ---------- */
 
@@ -1595,6 +1681,9 @@ a {
     grid-template-columns: 1fr;
     gap: 40px;
     padding: 36px 28px;
+  }
+  .pub-grid {
+    grid-template-columns: 1fr;
   }
   .paper {
     max-width: 240px;

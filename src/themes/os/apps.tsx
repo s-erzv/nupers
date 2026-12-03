@@ -1,7 +1,7 @@
 import { useMemo, useState, type ComponentType } from 'react'
 import type { IconBaseProps } from 'react-icons'
-import { LuArrowLeft, LuBookOpen, LuBriefcase, LuCpu, LuDownload, LuFolder, LuMail, LuUser } from 'react-icons/lu'
-import { allProjects, alsoBuilt, experience, profile, publications, type Category, type Project } from '../../data'
+import { LuArrowLeft, LuArrowUpRight, LuBookOpen, LuBriefcase, LuCpu, LuDownload, LuFolder, LuMail, LuUser } from 'react-icons/lu'
+import { allProjects, alsoBuilt, experience, profile, publications, researchArchive, type Category, type Project } from '../../data'
 import { stack } from '../../stack'
 
 export type AppId = 'about' | 'projects' | 'research' | 'experience' | 'stack' | 'contact'
@@ -58,7 +58,9 @@ function About() {
         </div>
         <div>
           <dt>Shipped</dt>
-          <dd>{allProjects.length} projects, 1 paper</dd>
+          <dd>
+            {allProjects.length} projects, {publications.length} {publications.length === 1 ? 'paper' : 'papers'}
+          </dd>
         </div>
       </dl>
       <a className="nz-key nz-key--wide" href={profile.resume} download>
@@ -144,8 +146,7 @@ function Detail({ p, back }: { p: Project; back: () => void }) {
 }
 
 function Research({ toast }: { toast: Toast }) {
-  const p = publications[0]
-  if (!p) return <p>No papers yet.</p>
+  if (publications.length === 0) return <p>No papers yet.</p>
   const copy = async (text: string, label: string) => {
     try {
       await navigator.clipboard.writeText(text)
@@ -155,39 +156,54 @@ function Research({ toast }: { toast: Toast }) {
     }
   }
   return (
-    <article className="nz-paper">
-      <p className="nz-meta">
-        {p.kind}, {p.year}. {p.venue}
-      </p>
-      <h3 lang="id">{p.title}</h3>
-      <p className="nz-muted">{p.authors}</p>
-      <p>{p.summary}</p>
-      {p.keywords && (
-        <p className="nz-tags">
-          {p.keywords.map((k) => (
-            <span key={k}>{k}</span>
-          ))}
-        </p>
-      )}
-      <div className="nz-row">
-        {p.href && (
-          <a className="nz-key nz-key--accent" href={p.href} target="_blank" rel="noreferrer">
-            Read the paper
-          </a>
-        )}
-        {p.cite && (
-          <>
-            <button className="nz-key" onClick={() => copy(p.cite!.apa, 'APA')}>
-              Copy APA
-            </button>
-            <button className="nz-key" onClick={() => copy(p.cite!.bibtex, 'BibTeX')}>
-              Copy BibTeX
-            </button>
-          </>
-        )}
+    <div className="nz-research">
+      <div className="nz-nusea">
+        <div>
+          <p className="nz-nusea-title">{researchArchive.name} Research Hub</p>
+          <p className="nz-muted nz-small">{researchArchive.blurb}</p>
+        </div>
+        <a className="nz-key nz-key--accent nz-key--sm" href={researchArchive.url} target="_blank" rel="noreferrer">
+          {researchArchive.domain} <LuArrowUpRight aria-hidden="true" />
+        </a>
       </div>
-      {p.doi && <p className="nz-muted nz-small">DOI {p.doi}</p>}
-    </article>
+
+      <ol className="nz-papers">
+        {publications.map((p) => (
+          <li key={p.id ?? p.title} className="nz-paper-item">
+            <p className="nz-meta">
+              {p.kind}
+              {p.badge && ` · ${p.badge}`}
+              {p.year && ` · ${p.year}`}
+              {p.venue && ` · ${p.venue}`}
+            </p>
+            <h3 lang="id">
+              <a href={p.href ?? researchArchive.url} target="_blank" rel="noreferrer">
+                {p.title} <LuArrowUpRight aria-hidden="true" />
+              </a>
+            </h3>
+            {p.authors && <p className="nz-muted nz-small">{p.authors}</p>}
+            {p.summary && <p className="nz-paper-summary">{p.summary}</p>}
+            <div className="nz-row">
+              {p.href && (
+                <a className="nz-key nz-key--sm" href={p.href} target="_blank" rel="noreferrer">
+                  Read paper
+                </a>
+              )}
+              {p.cite && (
+                <button className="nz-key nz-key--sm" onClick={() => copy(p.cite!.apa, 'APA')}>
+                  Copy APA
+                </button>
+              )}
+              {p.doi && (
+                <a className="nz-muted nz-small" href={`https://doi.org/${p.doi}`} target="_blank" rel="noreferrer">
+                  DOI {p.doi}
+                </a>
+              )}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
   )
 }
 

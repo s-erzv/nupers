@@ -4,7 +4,7 @@ import { publications, type Publication } from './data'
 export async function refreshPublications(): Promise<void> {
   try {
     const response = await fetch('/api/research', {
-      signal: AbortSignal.timeout(4000),
+      signal: AbortSignal.timeout(10000),
     })
     if (!response.ok) return
     const body = (await response.json()) as { publications?: unknown }

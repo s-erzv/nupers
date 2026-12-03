@@ -21,7 +21,7 @@ type Body = {
 export async function refreshPortfolio(): Promise<void> {
   try {
     const response = await fetch('/api/portfolio', {
-      signal: AbortSignal.timeout(4000),
+      signal: AbortSignal.timeout(10000),
     })
     if (!response.ok) return
     const body = (await response.json()) as Body

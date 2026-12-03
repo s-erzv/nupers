@@ -63,7 +63,8 @@ function cite(
 ): Publication['cite'] {
   const names = authors.join(', ')
   const apa = `${names} (${year}). ${title}. ${venue}.${doi ? ` https://doi.org/${doi}` : ''}`
-  const surname = authors[0]?.trim().split(/\s+/).at(-1) ?? 'paper'
+  const parts = authors[0]?.trim().split(/\s+/) ?? []
+  const surname = parts[parts.length - 1] || 'paper'
   const key = `${surname}${year}${title.split(/\s+/)[0] ?? ''}`
     .toLowerCase()
     .replace(/[^a-z0-9]/g, '')

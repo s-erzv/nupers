@@ -144,11 +144,19 @@ export default function Desktop() {
         </button>
 
         <button className="nz-w nz-w--research" onClick={() => openApp('research')}>
-          <span className="nz-w-label">Research</span>
+          <span className="nz-w-label">
+            Research <span className="nz-count">{publications.length}</span>
+          </span>
           <span className="nz-w-text nz-clamp" lang="id">
             {paper?.title}
           </span>
-          <span className="nz-w-foot">Published {paper?.year}</span>
+          <span className="nz-w-foot">
+            {publications.length > 1
+              ? `${publications.length} papers · full hub on Nusea`
+              : paper?.year
+                ? `Published ${paper.year}`
+                : 'Research archive'}
+          </span>
         </button>
 
         <button className="nz-w nz-w--stack" onClick={() => openApp('stack')}>

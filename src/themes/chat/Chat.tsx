@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { allProjects, experience, profile, publications, type Project } from '../../data'
+import { allProjects, experience, profile, publications, researchArchive, type Project } from '../../data'
 import { stack } from '../../stack'
 import { themes } from '../../themes'
 import { LuBookOpen, LuBriefcase, LuCalendarDays, LuDownload, LuFolder, LuMail, LuPalette, LuSearch, LuWrench } from 'react-icons/lu'
@@ -166,31 +166,33 @@ export default function Chat() {
         ],
         ['Any research?', 'Can I see your résumé?', 'How do I contact you?'],
       )
-    } else if (/(research|paper|jurnal|journal|publika|publication|riset|penelitian|cite)/.test(t)) {
-      const pub = publications[0]
+    } else if (/(research|paper|jurnal|journal|publika|publication|riset|penelitian|cite|nusea)/.test(t)) {
       say(
-        pub
+        publications.length > 0
           ? [
-              'Yep, my first paper came out in 2026 📄',
-              <article className="c-paper">
-                <p className="c-card-kicker">{pub.venue}</p>
-                <h3 lang="id">{pub.title}</h3>
-                <p className="c-muted">{pub.authors}</p>
-                <p>{pub.summary}</p>
+              `Here are my ${publications.length} research paper${publications.length > 1 ? 's' : ''} 📄`,
+              <div className="c-paper">
+                <ol className="c-paper-list">
+                  {publications.map((pub) => (
+                    <li key={pub.id ?? pub.title}>
+                      <a href={pub.href ?? researchArchive.url} target="_blank" rel="noreferrer">
+                        <b lang="id">{pub.title}</b>
+                        <small>
+                          {pub.venue}
+                          {pub.year && ` · ${pub.year}`}
+                          {pub.badge && ` · ${pub.badge}`}
+                        </small>
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+                <p className="c-muted c-paper-note">{researchArchive.blurb}</p>
                 <div className="c-actions">
-                  {pub.href && (
-                    <a href={pub.href} target="_blank" rel="noreferrer">
-                      Read paper
-                    </a>
-                  )}
-                  {pub.cite && (
-                    <>
-                      <button onClick={() => copy(pub.cite!.apa, 'APA')}>Copy APA</button>
-                      <button onClick={() => copy(pub.cite!.bibtex, 'BibTeX')}>Copy BibTeX</button>
-                    </>
-                  )}
+                  <a className="c-primary-btn" href={researchArchive.url} target="_blank" rel="noreferrer">
+                    Open {researchArchive.domain} ↗
+                  </a>
                 </div>
-              </article>,
+              </div>,
             ]
           : ['No papers yet, but stay tuned.'],
         ['Show me your projects', 'How do I contact you?'],
@@ -275,7 +277,14 @@ export default function Chat() {
 
   const threads = [
     { icon: LuFolder, ink: '#1d4ed8', label: 'Projects', preview: `${allProjects.length} things I've built`, q: 'Show me your projects', badge: allProjects.length },
-    { icon: LuBookOpen, ink: '#be123c', label: 'Research', preview: 'My first paper is out', q: 'Any research?', badge: 1 },
+    {
+      icon: LuBookOpen,
+      ink: '#be123c',
+      label: 'Research',
+      preview: `${publications.length} paper${publications.length > 1 ? 's' : ''} · ${researchArchive.name}`,
+      q: 'Any research?',
+      badge: publications.length,
+    },
     { icon: LuWrench, ink: '#b45309', label: 'Stack', preview: 'Next.js, Supabase, Solidity…', q: 'What’s your stack?' },
     { icon: LuBriefcase, ink: '#15803d', label: 'Experience', preview: 'Where I’ve worked', q: 'Where have you worked?' },
     { icon: LuMail, ink: '#4338ca', label: 'Contact', preview: profile.email, q: 'How do I contact you?' },

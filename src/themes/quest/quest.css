@@ -499,6 +499,60 @@ body {
   font-size: 26px;
   line-height: 1.1;
 }
+.q-books {
+  list-style: none;
+  margin: 8px 0 14px;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.q-book-item {
+  padding: 10px 12px;
+  background: var(--q-paper-2);
+  border: 2px solid var(--q-ink);
+}
+.q-book-item h3 {
+  margin: 2px 0 4px;
+  font-size: 19px;
+  line-height: 1.15;
+}
+.q-book-item h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+.q-book-item h3 a:hover {
+  text-decoration: underline;
+}
+.q-book-item p {
+  margin: 0 0 6px;
+}
+.q-book-summary {
+  font-size: 14px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.q-book-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+}
+.q-nusea {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  background: #fff1c2;
+  border: 2px dashed var(--q-ink);
+}
+.q-nusea p {
+  margin: 0;
+  font-size: 14px;
+}
 .q-detail p {
   margin: 0 0 8px;
 }

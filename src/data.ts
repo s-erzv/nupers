@@ -276,6 +276,7 @@ export const alsoBuilt = [
 ]
 
 export type Publication = {
+  id?: string
   title: string
   /** Journal or conference name */
   venue: string
@@ -291,6 +292,13 @@ export type Publication = {
   href?: string
   cite?: { apa: string; bibtex: string }
 }
+
+export const researchArchive = {
+  name: 'Nusea',
+  domain: 'nusea.netlify.app',
+  url: 'https://nusea.netlify.app',
+  blurb: 'Full abstracts, reading notes, citations & works in progress.',
+} as const
 
 // Newest first. The Research section stays hidden while this list is empty.
 export const publications: Publication[] = [

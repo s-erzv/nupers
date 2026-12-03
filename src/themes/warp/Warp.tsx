@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { LuArrowUpRight, LuDownload, LuX } from 'react-icons/lu'
-import { experience, featured, more, profile, publications, type Project } from '../../data'
+import { experience, featured, more, profile, publications, researchArchive, type Project } from '../../data'
 import { stack } from '../../stack'
 import Stars from './Stars'
 
@@ -21,7 +21,7 @@ export default function Warp() {
   const hud = useRef<HTMLSpanElement>(null)
   const bar = useRef<HTMLSpanElement>(null)
 
-  const paper = publications[0]
+  const pubsKey = publications.map((p) => p.title).join('|')
   const current = experience.find((r) => r.current)
 
   const stops: Stop[] = useMemo(() => {
@@ -69,22 +69,40 @@ export default function Warp() {
         node: <Card p={p} onOpen={setOpen} />,
       })
     })
-    if (paper)
+    if (publications.length > 0)
       s.push({
         key: 'paper',
         x: 0,
         y: 0,
+        wide: true,
         node: (
-          <article className="w-panel w-paper">
-            <p className="w-kicker">Published {paper.year}</p>
-            <h2 lang="id">{paper.title}</h2>
-            <p className="w-dim">{paper.venue}</p>
-            {paper.href && (
-              <a className="w-btn" href={paper.href} target="_blank" rel="noreferrer">
-                Read the paper <LuArrowUpRight aria-hidden="true" />
+          <section className="w-panel w-papers" aria-label="Research">
+            <p className="w-kicker">
+              Research · {publications.length} paper{publications.length > 1 ? 's' : ''}
+            </p>
+            <ol className="w-paper-list">
+              {publications.map((p) => (
+                <li key={p.id ?? p.title}>
+                  <a href={p.href ?? researchArchive.url} target="_blank" rel="noreferrer">
+                    <span className="w-paper-title" lang="id">
+                      {p.title}
+                    </span>
+                    <span className="w-dim">
+                      {p.venue}
+                      {p.year && ` · ${p.year}`}
+                      {p.badge && ` · ${p.badge}`}
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+            <div className="w-papers-foot">
+              <span className="w-dim">{researchArchive.blurb}</span>
+              <a className="w-btn" href={researchArchive.url} target="_blank" rel="noreferrer">
+                Explore {researchArchive.name} <LuArrowUpRight aria-hidden="true" />
               </a>
-            )}
-          </article>
+            </div>
+          </section>
         ),
       })
     s.push({
@@ -158,7 +176,7 @@ export default function Warp() {
       ),
     })
     return s
-  }, [paper, current])
+  }, [pubsKey, current])
 
   const depth = zOf(stops.length - 1)
 

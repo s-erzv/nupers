@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { allProjects, experience, profile, publications } from '../../data'
+import { allProjects, experience, profile, publications, researchArchive } from '../../data'
 import { stack } from '../../stack'
 import type { PlaceId } from './world'
 
@@ -68,7 +68,8 @@ function House() {
           ))}
         </dl>
         <p className="q-note">
-          Real-world stats: 4,300+ users on Luckoo, 7 companies on Ringkas, 1 published paper.
+          Real-world stats: 4,300+ users on Luckoo, 7 companies on Ringkas, {publications.length} research{' '}
+          {publications.length === 1 ? 'paper' : 'papers'}.
         </p>
       </div>
     </div>
@@ -122,8 +123,7 @@ function Workshop() {
 }
 
 function Library({ toast }: { toast: (m: string) => void }) {
-  const p = publications[0]
-  if (!p) return <p>The shelves are empty for now.</p>
+  if (publications.length === 0) return <p>The shelves are empty for now.</p>
   const copy = async (text: string, label: string) => {
     try {
       await navigator.clipboard.writeText(text)
@@ -133,31 +133,50 @@ function Library({ toast }: { toast: (m: string) => void }) {
     }
   }
   return (
-    <div className="q-book">
+    <div className="q-library">
       <p className="q-kicker">
-        Rare tome · {p.kind} · {p.year}
+        {publications.length} tome{publications.length > 1 ? 's' : ''} on the shelf
       </p>
-      <h3 lang="id">{p.title}</h3>
-      <p className="q-muted">
-        {p.authors} — <i>{p.venue}</i>
-      </p>
-      {p.summary && <p>{p.summary}</p>}
-      <div className="q-actions">
-        {p.href && (
-          <a className="q-btn" href={p.href} target="_blank" rel="noreferrer">
-            Read the paper
-          </a>
-        )}
-        {p.cite && (
-          <>
-            <button className="q-btn" onClick={() => copy(p.cite!.apa, 'APA')}>
-              Copy APA
-            </button>
-            <button className="q-btn" onClick={() => copy(p.cite!.bibtex, 'BibTeX')}>
-              Copy BibTeX
-            </button>
-          </>
-        )}
+      <ol className="q-books">
+        {publications.map((p) => (
+          <li key={p.id ?? p.title} className="q-book-item">
+            <p className="q-kicker">
+              {p.kind}
+              {p.badge && ` · ${p.badge}`}
+              {p.year && ` · ${p.year}`}
+            </p>
+            <h3 lang="id">
+              <a href={p.href ?? researchArchive.url} target="_blank" rel="noreferrer">
+                {p.title}
+              </a>
+            </h3>
+            <p className="q-muted">
+              <i>{p.venue}</i>
+              {p.authors && ` — ${p.authors}`}
+            </p>
+            {p.summary && <p className="q-book-summary">{p.summary}</p>}
+            <div className="q-book-actions">
+              {p.href && (
+                <a className="q-btn" href={p.href} target="_blank" rel="noreferrer">
+                  Read
+                </a>
+              )}
+              {p.cite && (
+                <button className="q-btn" onClick={() => copy(p.cite!.apa, 'APA')}>
+                  Copy APA
+                </button>
+              )}
+            </div>
+          </li>
+        ))}
+      </ol>
+      <div className="q-nusea">
+        <p>
+          <b>{researchArchive.name}</b> — {researchArchive.blurb}
+        </p>
+        <a className="q-btn q-btn--primary" href={researchArchive.url} target="_blank" rel="noreferrer">
+          Open {researchArchive.domain} ↗
+        </a>
       </div>
     </div>
   )

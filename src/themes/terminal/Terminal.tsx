@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { allProjects, alsoBuilt, experience, profile, publications, type Project } from '../../data'
+import { allProjects, alsoBuilt, experience, profile, publications, researchArchive, type Project } from '../../data'
 import { stack } from '../../stack'
 import { themes } from '../../themes'
 import Backdrop from './Backdrop'
@@ -15,6 +15,7 @@ const COMMANDS = [
   'skills',
   'experience',
   'research',
+  'nusea',
   'cite',
   'contact',
   'email',
@@ -152,7 +153,8 @@ export default function Terminal() {
                 ['open <name|#>', 'details and screenshots of one project'],
                 ['skills', 'my stack'],
                 ['experience', 'where I have worked'],
-                ['research', 'my published paper'],
+                ['research', 'my research papers'],
+                ['nusea', 'full research hub on nusea.netlify.app'],
                 ['cite apa|bibtex', 'copy a citation'],
                 ['contact', 'how to reach me'],
                 ['email', 'copy my email address'],
@@ -302,35 +304,73 @@ export default function Terminal() {
           )
           break
         case 'research': {
-          const p = publications[0]
-          out = p ? (
+          out = publications.length > 0 ? (
             <div className="t-block">
-              <p className="t-lime t-big" lang="id">
-                {p.title}
+              <p className="t-dim">
+                {publications.length} paper{publications.length > 1 ? 's' : ''} — full abstracts &amp; notes on{' '}
+                <a className="t-cmd" href={researchArchive.url} target="_blank" rel="noreferrer">
+                  {researchArchive.domain} ↗
+                </a>
               </p>
-              <p>
-                {p.authors} ({p.year}). <i>{p.venue}</i>.
-              </p>
-              {p.summary && <p className="t-dim">{p.summary}</p>}
-              <p>
-                {p.href && (
-                  <a className="t-cmd" href={p.href} target="_blank" rel="noreferrer">
-                    read the paper ↗
-                  </a>
-                )}{' '}
-                <Cmd c="cite apa">cite apa</Cmd> <Cmd c="cite bibtex">cite bibtex</Cmd>
-              </p>
+              {publications.map((p, i) => (
+                <div key={p.id ?? p.title} className="t-xp">
+                  <p>
+                    <span className="t-dim">[{i + 1}]</span>{' '}
+                    <span className="t-lime" lang="id">
+                      {p.title}
+                    </span>
+                  </p>
+                  <p className="t-dim">
+                    {p.kind}
+                    {p.badge && ` · ${p.badge}`}
+                    {p.year && ` · ${p.year}`}
+                    {p.venue && ` · ${p.venue}`}
+                  </p>
+                  <p>
+                    {p.href && (
+                      <>
+                        <a className="t-cmd" href={p.href} target="_blank" rel="noreferrer">
+                          read ↗
+                        </a>{' '}
+                      </>
+                    )}
+                    {p.cite && (
+                      <>
+                        <Cmd c={`cite ${i + 1}`}>cite apa</Cmd>{' '}
+                        <Cmd c={`cite ${i + 1} bibtex`}>bibtex</Cmd>
+                      </>
+                    )}
+                  </p>
+                </div>
+              ))}
             </div>
           ) : (
             <p className="t-dim">No papers yet.</p>
           )
           break
         }
+        case 'nusea':
+          out = (
+            <div className="t-block">
+              <p>
+                <span className="t-lime">{researchArchive.name}</span> — {researchArchive.blurb}
+              </p>
+              <p>
+                <a className="t-cmd" href={researchArchive.url} target="_blank" rel="noreferrer">
+                  open {researchArchive.url} ↗
+                </a>
+              </p>
+            </div>
+          )
+          break
         case 'cite': {
-          const p = publications[0]
-          const fmt = arg.toLowerCase() === 'bibtex' ? 'bibtex' : 'apa'
+          const tokens = arg.trim().toLowerCase().split(/\s+/).filter(Boolean)
+          const idxToken = tokens.find((t) => /^\d+$/.test(t))
+          const index = idxToken ? Number(idxToken) - 1 : 0
+          const p = publications[index]
+          const fmt = tokens.includes('bibtex') ? 'bibtex' : 'apa'
           if (!p?.cite) {
-            out = <p className="t-err">cite: nothing to cite yet.</p>
+            out = <p className="t-err">cite: paper not found. Try `research` first.</p>
             break
           }
           const msg = await copy(p.cite[fmt], `Copied the ${fmt === 'apa' ? 'APA' : 'BibTeX'} citation to your clipboard.`)
